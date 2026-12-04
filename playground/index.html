@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>txha — Live Glassmorphism Playground</title>
+  <style>
+    :root {
+      --bg-0: #070913;
+      --bg-1: #0d1224;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #34d399;
+      --err: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #17153b, var(--bg-0) 55%);
+      overflow-x: hidden;
+      padding: 28px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(90px);
+      opacity: 0.42;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #7c3aed; top: -80px; left: -60px; }
+    .orb-2 { width: 420px; height: 420px; background: #0284c7; bottom: -100px; right: -80px; }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+    }
+
+    .title h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .title p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+
+    .btn-run {
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    .panel-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 18px;
+      background: transparent;
+      color: #f8fafc;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    pre {
+      margin: 0;
+      flex: 1;
+      padding: 18px;
+      overflow: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="shell">
+    <header class="glass">
+      <div class="brand">
+        <span class="badge">txha v1.0</span>
+        <div class="title">
+          <h1>txha Language Playground</h1>
+          <p>Pure JavaScript tree-walking interpreter running live in your browser</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button data-preset="hello">Pipe &amp; Closures</button>
+        <button data-preset="events">FiveM Events</button>
+        <button class="btn-run" id="runBtn">Run (Ctrl + Enter)</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="glass panel">
+        <div class="panel-head">
+          <span>main.txha</span>
+          <span>Editor</span>
+        </div>
+        <textarea id="editor" spellcheck="false"></textarea>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-head">
+          <span>Console Output</span>
+          <span id="status">Ready</span>
+        </div>
+        <pre id="output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { TxhaError, formatValue, runTxha } from "../src/index.js";
+
+    const PRESETS = {
+      hello: `// txha — Pipes, Closures & Repeat Loops
+const lang = "txha"
+lang |> upper |> (s => "Hello from " + s + "!") |> print
+
+fn counter(start) {
+  let n = start
+  return () => {
+    n += 1
+    return n
+  }
+}
+
+const next = counter(10)
+repeat 3 as i {
+  print("Step", i, "->", next())
+}
+
+[1, 2, 3, 4, 5, 6]
+  |> filter(x => x % 2 == 0)
+  |> map(x => x * x)
+  |> print`,
+
+      events: `// FiveM-style Event Pipeline in txha
+let queue = []
+
+on("player:join", (p) => {
+  push(queue, p.name)
+  print("[FX]", p.name, "connected with ping", p.ping, "ms")
+})
+
+on("notify", (title, msg) => {
+  print("[" + upper(title) + "]", msg)
+})
+
+emit("player:join", { name: "Taha", ping: 19 })
+emit("player:join", { name: "Ghost", ping: 42 })
+emit("notify", "txha", "Active players: " + str(len(queue)))`
+    };
+
+    const editor = document.getElementById("editor");
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+    const runBtn = document.getElementById("runBtn");
+
+    function execute() {
+      const source = editor.value;
+      const lines = [];
+      const t0 = performance.now();
+      try {
+        const { value } = runTxha(source, { onPrint: (line) => lines.push(line) });
+        const ms = (performance.now() - t0).toFixed(2);
+        if (lines.length === 0 && value !== null && value !== undefined) {
+          lines.push("=> " + formatValue(value));
+        }
+        output.className = "ok";
+        output.textContent = lines.join("\n") || "(no output)";
+        status.textContent = `OK (${ms} ms)`;
+      } catch (err) {
+        output.className = "err";
+        output.textContent = err instanceof TxhaError ? err.format(source, "main.txha") : String(err);
+        status.textContent = "Error";
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editor.value = PRESETS[btn.dataset.preset];
+        execute();
+      });
+    });
+
+    runBtn.addEventListener("click", execute);
+    editor.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        execute();
+      }
+    });
+
+    editor.value = PRESETS.hello;
+    execute();
+  </script>
+</body>
+</html>
