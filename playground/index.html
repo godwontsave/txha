@@ -3,212 +3,355 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>txha — Live Glassmorphism Playground</title>
+  <title>txha — Terminal Playground</title>
   <style>
     :root {
-      --bg-0: #030712;
-      --bg-1: #07152b;
-      --glass: rgba(11, 34, 66, 0.42);
-      --glass-strong: rgba(56, 189, 248, 0.12);
-      --border: rgba(125, 211, 252, 0.22);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #1d4ed8;
-      --ok: #7dd3fc;
-      --err: #fb7185;
+      --bg: #000000;
+      --surface: #050505;
+      --border: #262626;
+      --border-strong: #404040;
+      --text: #e5e5e5;
+      --muted: #737373;
+      --dim: #525252;
+      --mint: #4ade80;
+      --teal: #2dd4bf;
+      --err: #f87171;
+      --mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
       min-height: 100vh;
-      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background: linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 52%, #0b2447 100%);
-      overflow-x: hidden;
-      padding: 28px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
     }
 
-    .orb {
-      position: fixed;
-      border-radius: 999px;
-      filter: blur(110px);
-      opacity: 0.34;
-      z-index: -1;
-      pointer-events: none;
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
     }
-    .orb-1 { width: 420px; height: 420px; background: #0284c7; top: -110px; right: -80px; }
-    .orb-2 { width: 440px; height: 440px; background: #1d4ed8; bottom: -120px; left: -90px; }
 
-    .shell {
+    .tui-frame {
+      width: 100%;
       max-width: 1120px;
-      margin: 0 auto;
-      display: grid;
-      gap: 18px;
-    }
-
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 40px);
     }
 
-    header {
-      padding: 18px 24px;
+    .tui-header {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      background: var(--surface);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      color: var(--text);
     }
 
-    .badge {
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      font-weight: 800;
-      letter-spacing: 0.04em;
+    .hex {
+      color: var(--mint);
       font-size: 14px;
+      line-height: 1;
     }
 
-    .title h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .title p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .brand-title {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .brand-sub {
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
     button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--glass-strong);
+      font-family: var(--mono);
+      font-size: 12px;
       color: var(--text);
-      padding: 9px 14px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    button:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
-
-    .btn-run {
-      background: linear-gradient(135deg, #0284c7, #1d4ed8);
-      border-color: rgba(125, 211, 252, 0.4);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      padding: 5px 11px;
+      cursor: pointer;
+      border-radius: 0;
+      transition: border-color 0.12s ease, background 0.12s ease;
     }
 
-    .grid {
+    button:hover {
+      border-color: #737373;
+      background: #111111;
+    }
+
+    button.active {
+      border-color: var(--text);
+      background: #141414;
+    }
+
+    button.run-btn {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    button.run-btn:hover {
+      background: rgba(74, 222, 128, 0.1);
+    }
+
+    .panes {
+      flex: 1;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
+      min-height: 440px;
     }
 
     @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
+      .panes { grid-template-columns: 1fr; }
     }
 
-    .panel {
+    .pane {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      min-height: 460px;
+      min-width: 0;
     }
 
-    .panel-head {
-      padding: 12px 18px;
+    .pane-left {
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .pane-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .pane-bar {
+      padding: 8px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
       color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .pane-bar .path {
+      color: var(--text);
     }
 
     textarea {
       flex: 1;
       width: 100%;
+      min-height: 360px;
       border: none;
       outline: none;
       resize: none;
-      padding: 18px;
-      background: transparent;
-      color: #f8fafc;
-      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.6;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.65;
+      tab-size: 2;
+    }
+
+    .console-body {
+      flex: 1;
+      padding: 16px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .todo-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 14px;
+      color: var(--muted);
+    }
+
+    .task-row.current {
+      color: var(--text);
+    }
+
+    .task-row.failed {
+      color: var(--err);
     }
 
     pre {
       margin: 0;
-      flex: 1;
-      padding: 18px;
-      overflow: auto;
-      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-      font-size: 13.5px;
+      font-family: var(--mono);
+      font-size: 13px;
       line-height: 1.6;
       white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
+    .out-ok { color: var(--text); }
+    .out-err { color: var(--err); }
+
+    .repl-box {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 8px;
+      background: var(--bg);
+    }
+
+    .prompt-input-wrap {
+      border: 1px solid var(--border-strong);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .prompt-input-wrap:focus-within {
+      border-color: var(--text);
+    }
+
+    .prompt-arrow {
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .repl-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .repl-input::placeholder {
+      color: var(--dim);
+    }
+
+    .tui-footer {
+      padding: 8px 16px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-
-  <main class="shell">
-    <header class="glass">
+  <div class="tui-frame">
+    <header class="tui-header">
       <div class="brand">
-        <span class="badge">txha v1.0</span>
-        <div class="title">
-          <h1>txha Language Playground</h1>
-          <p>Pure JavaScript tree-walking interpreter running live in your browser</p>
-        </div>
+        <span class="hex">&#x2B22;</span>
+        <span class="brand-title">txha</span>
+        <span class="brand-sub">v1.0.0 · pure-js interpreter</span>
       </div>
-      <div class="actions">
-        <button data-preset="hello">Pipe &amp; Closures</button>
-        <button data-preset="events">FiveM Events</button>
-        <button class="btn-run" id="runBtn">Run (Ctrl + Enter)</button>
+      <div class="controls">
+        <button class="active" data-preset="hello">src/examples/hello.txha</button>
+        <button data-preset="events">src/examples/events.txha</button>
+        <button id="clearBtn">clear</button>
+        <button class="run-btn" id="runBtn">run (ctrl+enter)</button>
       </div>
     </header>
 
-    <section class="grid">
-      <div class="glass panel">
-        <div class="panel-head">
-          <span>main.txha</span>
-          <span>Editor</span>
+    <section class="panes">
+      <div class="pane pane-left">
+        <div class="pane-bar">
+          <span class="path" id="fileLabel">src/examples/hello.txha</span>
+          <span id="lineCount">0 lines</span>
         </div>
         <textarea id="editor" spellcheck="false"></textarea>
       </div>
 
-      <div class="glass panel">
-        <div class="panel-head">
-          <span>Console Output</span>
-          <span id="status">Ready</span>
+      <div class="pane">
+        <div class="pane-bar">
+          <span>stdout · runtime trace</span>
+          <span id="execMeta">idle</span>
         </div>
-        <pre id="output"></pre>
+        <div class="console-body">
+          <div class="todo-block">
+            <div class="status-line">
+              <span class="hex" id="stateHex">&#x2B22;</span>
+              <span id="stateTitle">Ready</span>
+            </div>
+            <div class="task-row" id="stepLex">&#9744; Tokenize source</div>
+            <div class="task-row" id="stepParse">&#9744; Build AST</div>
+            <div class="task-row" id="stepEval">&#9744; Evaluate program</div>
+          </div>
+          <pre id="output" class="out-ok"></pre>
+        </div>
       </div>
     </section>
-  </main>
+
+    <div class="repl-box">
+      <div class="prompt-input-wrap">
+        <span class="prompt-arrow">&#8594;</span>
+        <input
+          id="replInput"
+          class="repl-input"
+          type="text"
+          placeholder="Evaluate quick txha expression (e.g. 'txha' |> upper |> print)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <footer class="tui-footer">
+      <span>txha ESM · zero-deps · lexical closures · pipe |&gt; · event bus</span>
+      <span>ctrl+enter to run · enter in prompt to eval · /github.com/godwontsave/txha</span>
+    </footer>
+  </div>
 
   <script type="module">
-    import { TxhaError, formatValue, runTxha } from "../src/index.js";
+    import { Interpreter, TxhaError, formatValue, runTxha } from "../src/index.js";
 
     const PRESETS = {
-      hello: `// txha — Pipes, Closures & Repeat Loops
+      hello: {
+        label: "src/examples/hello.txha",
+        code: `// txha — Pipes, Closures & Repeat Loops
 const lang = "txha"
-lang |> upper |> (s => "Hello from " + s + "!") |> print
+lang |> upper |> (s => "Running " + s + " v1.0") |> print
 
 fn counter(start) {
   let n = start
@@ -220,64 +363,124 @@ fn counter(start) {
 
 const next = counter(10)
 repeat 3 as i {
-  print("Step", i, "->", next())
+  print("step", i, "-> id:", next())
 }
 
 [1, 2, 3, 4, 5, 6]
   |> filter(x => x % 2 == 0)
   |> map(x => x * x)
-  |> print`,
-
-      events: `// FiveM-style Event Pipeline in txha
+  |> print`
+      },
+      events: {
+        label: "src/examples/events.txha",
+        code: `// FiveM-style Event Pipeline in txha
 let queue = []
 
 on("player:join", (p) => {
   push(queue, p.name)
-  print("[FX]", p.name, "connected with ping", p.ping, "ms")
+  print("[fx]", p.name, "connected · ping", p.ping, "ms")
 })
 
 on("notify", (title, msg) => {
   print("[" + upper(title) + "]", msg)
 })
 
-emit("player:join", { name: "Taha", ping: 19 })
-emit("player:join", { name: "Ghost", ping: 42 })
-emit("notify", "txha", "Active players: " + str(len(queue)))`
+emit("player:join", { name: "txhaweb", ping: 19 })
+emit("player:join", { name: "godwontsave", ping: 24 })
+emit("notify", "txha", "active_players=" + str(len(queue)))`
+      }
     };
 
     const editor = document.getElementById("editor");
     const output = document.getElementById("output");
-    const status = document.getElementById("status");
+    const fileLabel = document.getElementById("fileLabel");
+    const lineCount = document.getElementById("lineCount");
+    const execMeta = document.getElementById("execMeta");
+    const stateHex = document.getElementById("stateHex");
+    const stateTitle = document.getElementById("stateTitle");
+    const stepLex = document.getElementById("stepLex");
+    const stepParse = document.getElementById("stepParse");
+    const stepEval = document.getElementById("stepEval");
+    const replInput = document.getElementById("replInput");
     const runBtn = document.getElementById("runBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let activeInterpreter = new Interpreter({
+      onPrint: (line) => appendOutput(line)
+    });
+    let outputLines = [];
+
+    function appendOutput(line) {
+      outputLines.push(line);
+      output.textContent = outputLines.join("\n");
+    }
+
+    function updateLineMeta() {
+      const count = editor.value.split(/\r?\n/).length;
+      lineCount.textContent = `${count} lines`;
+    }
+
+    function setSteps(lexOk, parseOk, evalOk, errMessage = "") {
+      const mark = (el, ok, label, fail = false) => {
+        el.className = "task-row" + (fail ? " failed" : ok ? " current" : "");
+        el.textContent = `${fail ? "☒" : ok ? "▣" : "☐"} ${label}`;
+      };
+      mark(stepLex, lexOk, "Tokenize source", !lexOk && Boolean(errMessage));
+      mark(stepParse, parseOk, "Build AST", lexOk && !parseOk && Boolean(errMessage));
+      mark(stepEval, evalOk, "Evaluate program", lexOk && parseOk && !evalOk && Boolean(errMessage));
+    }
 
     function execute() {
       const source = editor.value;
-      const lines = [];
+      outputLines = [];
+      activeInterpreter = new Interpreter({ onPrint: (line) => appendOutput(line) });
       const t0 = performance.now();
       try {
-        const { value } = runTxha(source, { onPrint: (line) => lines.push(line) });
+        const res = runTxha(source, { interpreter: activeInterpreter });
         const ms = (performance.now() - t0).toFixed(2);
-        if (lines.length === 0 && value !== null && value !== undefined) {
-          lines.push("=> " + formatValue(value));
+        if (outputLines.length === 0 && res.value !== null && res.value !== undefined) {
+          appendOutput("=> " + formatValue(res.value));
         }
-        output.className = "ok";
-        output.textContent = lines.join("\n") || "(no output)";
-        status.textContent = `OK (${ms} ms)`;
+        output.className = "out-ok";
+        if (outputLines.length === 0) output.textContent = "(no stdout)";
+        stateHex.style.color = "#4ade80";
+        stateTitle.textContent = `Completed · ${res.tokens.length} tokens`;
+        execMeta.textContent = `0 errors · ${ms}ms`;
+        setSteps(true, true, true);
       } catch (err) {
-        output.className = "err";
-        output.textContent = err instanceof TxhaError ? err.format(source, "main.txha") : String(err);
-        status.textContent = "Error";
+        const ms = (performance.now() - t0).toFixed(2);
+        output.className = "out-err";
+        output.textContent = err instanceof TxhaError ? err.format(source, fileLabel.textContent) : String(err);
+        stateHex.style.color = "#f87171";
+        stateTitle.textContent = err instanceof TxhaError ? `${err.kind} at line ${err.line}` : "Runtime failure";
+        execMeta.textContent = `failed · ${ms}ms`;
+        const isSyntax = err instanceof TxhaError && err.kind === "SyntaxError";
+        setSteps(!isSyntax, !isSyntax, false, err.message);
       }
     }
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        editor.value = PRESETS[btn.dataset.preset];
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const preset = PRESETS[btn.dataset.preset];
+        fileLabel.textContent = preset.label;
+        editor.value = preset.code;
+        updateLineMeta();
         execute();
       });
     });
 
     runBtn.addEventListener("click", execute);
+    clearBtn.addEventListener("click", () => {
+      outputLines = [];
+      output.className = "out-ok";
+      output.textContent = "";
+      stateTitle.textContent = "Cleared";
+      execMeta.textContent = "idle";
+    });
+
+    editor.addEventListener("input", updateLineMeta);
     editor.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
@@ -285,7 +488,28 @@ emit("notify", "txha", "Active players: " + str(len(queue)))`
       }
     });
 
-    editor.value = PRESETS.hello;
+    replInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const line = replInput.value.trim();
+        if (!line) return;
+        appendOutput(`→ ${line}`);
+        try {
+          const { value } = runTxha(line, { interpreter: activeInterpreter });
+          if (value !== null && value !== undefined) {
+            appendOutput("=> " + formatValue(value));
+          }
+          output.className = "out-ok";
+        } catch (err) {
+          output.className = "out-err";
+          appendOutput(err instanceof TxhaError ? err.format(line, "<repl>") : String(err));
+        }
+        replInput.value = "";
+      }
+    });
+
+    editor.value = PRESETS.hello.code;
+    updateLineMeta();
     execute();
   </script>
 </body>
