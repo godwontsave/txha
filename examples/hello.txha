@@ -1,0 +1,25 @@
+// txha v1.0 — Pipe operator, closures & repeat loops
+
+const author = "txha"
+let greeting = author |> upper |> (name => "Welcome to " + name + " Lang!")
+print(greeting)
+
+fn makeCounter(start) {
+  let count = start
+  return () => {
+    count += 1
+    return count
+  }
+}
+
+const nextId = makeCounter(100)
+repeat 3 as idx {
+  print("Tick #" + str(idx) + " -> ID:", nextId())
+}
+
+const nums = range(1, 7)
+const evensSquared = nums
+  |> filter(n => n % 2 == 0)
+  |> map(n => n * n)
+
+print("Even squares:", evensSquared)
