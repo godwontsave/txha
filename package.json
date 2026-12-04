@@ -1,0 +1,23 @@
+{
+  "name": "txha",
+  "version": "1.0.0",
+  "description": "txha — A lightweight, expressive interpreted programming language written in pure JavaScript.",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "txha": "./bin/txha.js"
+  },
+  "scripts": {
+    "start": "node ./bin/txha.js",
+    "test": "node --test ./tests/*.test.js"
+  },
+  "keywords": [
+    "txha",
+    "interpreter",
+    "programming-language",
+    "dsl",
+    "parser",
+    "ast"
+  ],
+  "license": "MIT"
+}
