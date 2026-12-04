@@ -1,0 +1,19 @@
+// txha Event System Showcase (inspired by FiveM workflows)
+
+let players = []
+
+on("player:connect", (player) => {
+  push(players, player)
+  print("[SERVER] Connected:", player.name, "(ping:", player.ping, "ms)")
+})
+
+on("player:reward", (name, bonus) => {
+  const msg = name |> upper |> (n => "[REWARD] " + n + " earned $" + str(bonus))
+  print(msg)
+})
+
+emit("player:connect", { id: 1, name: "Taha", ping: 24 })
+emit("player:connect", { id: 2, name: "Vex", ping: 38 })
+emit("player:reward", "Taha", 2500)
+
+print("Active players:", len(players))
